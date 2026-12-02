@@ -1,0 +1,37 @@
+// sing-box.example.json を sing-box.json にコピーして、<...> を実際の値に置き換える
+{
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "inbounds": [
+    {
+      "type": "vless",
+      "tag": "vless-in",
+      "listen": "127.0.0.1",
+      // cloudflared.yml の service に指定したポートと同じ値
+      "listen_port": 10080,
+      "users": [
+        {
+          // uuidgen の出力。client.json と同じ値
+          "uuid": "<UUID>"
+        }
+      ],
+      // client.json の multiplex と一致させる
+      "multiplex": {
+        "enabled": true
+      },
+      "transport": {
+        "type": "ws",
+        // openssl rand -hex 16 の出力。client.json と同じ値
+        "path": "/<WS_PATH>"
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ]
+}

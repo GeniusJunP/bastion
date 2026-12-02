@@ -1,0 +1,115 @@
+// client.example.json を client.json にコピーして、<...> を実際の値に置き換える
+// HTTP プロキシを経由する場合は「直接接続」の下の行を削除し、「プロキシ経由」の下にあるコメントアウトを解除する
+{
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "tag": "doh",
+        // 直接接続
+        "server": "1.1.1.1",
+        // プロキシ経由
+        // "server": "cloudflare-dns.com",
+        // "detour": "proxy",
+        "tls": {
+          "server_name": "cloudflare-dns.com"
+        }
+      },
+      {
+        // サーバーのホストから到達できる DNS サーバーの IP アドレス
+        "type": "tcp",
+        "tag": "bastion-dns",
+        "server": "<HOST_DNS>",
+        "detour": "bastion"
+      }
+    ],
+    "rules": [
+      {
+        // トンネルのホスト名
+        "domain": ["<HOSTNAME>"],
+        "query_type": ["HTTPS"],
+        "action": "route",
+        "server": "doh"
+      }
+    ],
+    "final": "bastion-dns"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "auto_route": true,
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "vless",
+      "tag": "bastion",
+      // 接続先。外部から見える SNI と同じホスト名で、HTTP プロキシ経由の場合は CONNECT 先になる
+      "server": "cloudflare-ech.com",
+      "server_port": 443,
+      // sing-box.json と同じ値
+      "uuid": "<UUID>",
+      // プロキシ経由
+      // "detour": "proxy",
+      "multiplex": {
+        "enabled": true,
+        "max_connections": 4,
+        "min_streams": 4
+      },
+      "tls": {
+        "enabled": true,
+        // トンネルのホスト名
+        "server_name": "<HOSTNAME>",
+        "ech": {
+          "enabled": true
+        }
+      },
+      "transport": {
+        "type": "ws",
+        // sing-box.json と同じ値
+        "path": "/<WS_PATH>",
+        "headers": {
+          "Host": "<HOSTNAME>",
+          // サービストークンの client_id と client_secret
+          "CF-Access-Client-Id": "<CF_ACCESS_CLIENT_ID>",
+          "CF-Access-Client-Secret": "<CF_ACCESS_CLIENT_SECRET>"
+        }
+      }
+    },
+    // プロキシ経由: HTTP プロキシの IP アドレスとポート
+    // {
+    //   "type": "http",
+    //   "tag": "proxy",
+    //   "server": "<PROXY_ADDRESS>",
+    //   "server_port": <PROXY_PORT>
+    // },
+  ],
+  "route": {
+    "auto_detect_interface": true,
+    "default_domain_resolver": "doh",
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "protocol": "quic",
+        "action": "reject"
+      },
+    ],
+    "final": "bastion"
+  }
+}

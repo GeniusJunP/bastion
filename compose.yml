@@ -1,0 +1,30 @@
+# ホストの 127.0.0.1 で待ち受けるサービスと IPv6 の宛先に到達できるよう、host network を使用する
+services:
+  cloudflared:
+    image: cloudflare/cloudflared
+    container_name: cloudflared
+    restart: unless-stopped
+    network_mode: host
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./cloudflared.yml:/etc/cloudflared/config.yml:ro
+    secrets:
+      - source: cloudflared_credentials
+        target: cloudflared-credentials.json
+
+  sing-box:
+    image: ghcr.io/sagernet/sing-box
+    container_name: sing-box
+    restart: unless-stopped
+    network_mode: host
+    command: run -c /run/secrets/sing-box.json
+    secrets:
+      # VLESS UUID を含むため、設定ファイル全体を秘密情報として扱う
+      - source: sing_box_config
+        target: sing-box.json
+
+secrets:
+  cloudflared_credentials:
+    environment: CLOUDFLARED_CREDENTIALS
+  sing_box_config:
+    environment: SING_BOX_CONFIG

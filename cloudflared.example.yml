@@ -1,0 +1,19 @@
+# cloudflared.example.yml を cloudflared.yml にコピーして、<...> を実際の値に置き換える
+# cloudflared tunnel create が出力したトンネル ID (UUID)
+tunnel: <TUNNEL_ID>
+credentials-file: /run/secrets/cloudflared-credentials.json
+
+ingress:
+  # トンネルのホスト名 (cloudflared tunnel route dns で指定した名前)
+  - hostname: <HOSTNAME>
+    # sing-box.json の listen_port と同じ値
+    service: http://127.0.0.1:10080
+    originRequest:
+      access:
+        required: true
+        # Cloudflare Zero Trust のチーム名 (<TEAM_NAME>.cloudflareaccess.com の左側)
+        teamName: <TEAM_NAME>
+        # Access アプリケーションの AUD タグ
+        audTag:
+          - <ACCESS_APPLICATION_AUD_TAG>
+  - service: http_status:404
