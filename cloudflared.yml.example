@@ -1,0 +1,18 @@
+# cloudflared.yml.example を cloudflared.yml にコピーして、<...> を実際の値に置き換える
+# tunnel: Cloudflare Tunnel の ID (UUID)
+tunnel: <TUNNEL_ID>
+credentials-file: /run/secrets/cloudflared-credentials.json
+
+ingress:
+  - hostname: <HOSTNAME>
+    # sing-box の VLESS inbound の listen_port と一致させる
+    service: http://127.0.0.1:10080
+    originRequest:
+      # Access の設定を誤って外した場合でも、Access を通過していないリクエストを origin に渡さない
+      access:
+        required: true
+        # Cloudflare Zero Trust のチーム名 (<TEAM_NAME>.cloudflareaccess.com の左側)
+        teamName: <TEAM_NAME>
+        audTag:
+          - <ACCESS_APPLICATION_AUD_TAG>
+  - service: http_status:404

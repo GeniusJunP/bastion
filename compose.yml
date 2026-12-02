@@ -1,0 +1,36 @@
+# Cloudflare Tunnel と Access を経由して、外からこのホストのネットワークに入るためのプロキシ
+# クライアント → Cloudflare (Access のサービストークン) → cloudflared → sing-box (VLESS over WebSocket) → 宛先
+# bridge network にしないのは、sing-box からの通信をホストの経路 (LAN、VPN のインターフェース等) にそのまま乗せ、
+# cloudflared から 127.0.0.1 だけで待ち受ける sing-box に届くようにするため
+services:
+  cloudflared:
+    image: cloudflare/cloudflared
+    container_name: cloudflared
+    restart: unless-stopped
+    network_mode: host
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./cloudflared.yml:/etc/cloudflared/config.yml:ro
+    secrets:
+      # Tunnel の資格情報 (AccountTag / TunnelID / TunnelSecret)。cloudflared.yml の credentials-file が参照する
+      - source: cloudflared_credentials
+        target: cloudflared-credentials.json
+
+  sing-box:
+    image: ghcr.io/sagernet/sing-box
+    container_name: sing-box
+    restart: unless-stopped
+    network_mode: host
+    command: run -c /run/secrets/sing-box.json
+    secrets:
+      # VLESS の UUID を含むため、設定ごと秘密情報にする
+      - source: sing_box_config
+        target: sing-box.json
+
+# 秘密情報は環境変数 CLOUDFLARED_CREDENTIALS と SING_BOX_CONFIG で渡す。
+# Compose はコンテナの作成時に値を /run/secrets/ にコピーするため、ファイルとしてディスクに置かずに済む
+secrets:
+  cloudflared_credentials:
+    environment: CLOUDFLARED_CREDENTIALS
+  sing_box_config:
+    environment: SING_BOX_CONFIG
