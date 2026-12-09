@@ -27,6 +27,7 @@ Networks reachable from the host (LAN, host VPN interfaces, internet)
 - DNS queries from applications on the device are captured by the client and forwarded through the bastion to a DNS server reachable from the server host.
 - `sing-box`'s own name resolution (resolving `cloudflare-ech.com` and fetching the ECH configuration) uses DoH. For direct connections, `sing-box` connects to the IP address `1.1.1.1`; when using an HTTP proxy, it sends a CONNECT request for the hostname `cloudflare-dns.com`.
 - The destination and outer SNI are set to `cloudflare-ech.com`, and the tunnel hostname is included only in the ECH-encrypted inner SNI. When using an HTTP proxy, the client sends a CONNECT request for `cloudflare-ech.com`.
+- Connections from the client to the host's own loopback (`127.0.0.1`, `::1`) are rejected, so that admin pages and APIs listening only on the host's `127.0.0.1` are not reachable from the client.
 - Authentication uses a Cloudflare Access service token and a VLESS UUID. `cloudflared` verifies the Access JWT and does not forward requests to `sing-box` unless they have passed through Cloudflare Access.
 
 ## Files

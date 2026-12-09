@@ -2,6 +2,9 @@
 # cloudflared tunnel create が出力したトンネル ID (UUID)
 tunnel: <TUNNEL_ID>
 credentials-file: /run/secrets/cloudflared-credentials.json
+# メトリクスの HTTP サーバーをホストの 127.0.0.1 だけで待ち受ける (この HTTP サーバーは止められない)。コンテナの cloudflared の既定は 0.0.0.0 で、
+# host network ではこの HTTP サーバーの /config (ingress のホスト名を含む) と /diag が LAN に見える
+metrics: 127.0.0.1:20241
 
 ingress:
   # トンネルのホスト名 (cloudflared tunnel route dns で指定した名前)

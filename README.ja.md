@@ -27,6 +27,7 @@ sing-box (network_mode: host、VLESS over WebSocket inbound -> direct outbound)
 - 端末のアプリが送信する DNS 問い合わせはクライアントが取得し、bastion を経由して、サーバーのホストから到達できる DNS サーバーに転送します。
 - `sing-box` 自身の名前解決（`cloudflare-ech.com` の解決と ECH 設定の取得）には DoH を使用します。直接接続では IP アドレスの `1.1.1.1` に接続し、HTTP プロキシを経由する場合はホスト名の `cloudflare-dns.com` に CONNECT します。
 - 接続先と外側の SNI には `cloudflare-ech.com` を指定し、トンネルのホスト名は ECH で暗号化した内側の SNI にのみ設定します。HTTP プロキシを経由する場合は `cloudflare-ech.com` に CONNECT します。
+- クライアントからホスト自身のループバック（`127.0.0.1`、`::1`）への接続は拒否します。ホストの `127.0.0.1` だけで待ち受ける管理画面や API に、クライアントから届かないようにするためです。
 - 認証には Cloudflare Access のサービストークンと VLESS UUID を使用します。`cloudflared` は Access JWT を検証し、Cloudflare Access を通過していないリクエストを `sing-box` に転送しません。
 
 ## ファイル
